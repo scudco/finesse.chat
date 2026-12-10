@@ -1,6 +1,4 @@
 class PresencesController < ApplicationController
-  before_action { head :not_found unless Feature.enabled?(:presence, session) }
-
   # POST /presence  (turbo stream heartbeat, same on every transport)
   def create
     joined = !Presence.online.exists?(username: current_username)

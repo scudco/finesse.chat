@@ -10,9 +10,7 @@
 # ponytail: in-memory registry, no admin UI. Reach for Flipper if flags ever
 # need percentage rollouts or runtime toggling without a deploy.
 module Feature
-  FLAGS = {
-    presence: false # "N online" roster in the chat header
-  }.freeze
+  FLAGS = {}.freeze
 
   ENABLED_VALUES = %w[1 true on enabled].freeze
 
