@@ -83,13 +83,13 @@ class SseTransportTest < ApplicationSystemTestCase
     join_chat
 
     with_finesse_server do
-      visit root_url(transport: "sse", enable_feature: "presence")
+      visit root_url(transport: "sse")
       wait_for_sse_connection
       assert_selector "#presence", text: "1 online"
       observer_heartbeat_at = Time.now
 
       using_session :newcomer do
-        visit root_url(transport: "sse", enable_feature: "presence")
+        visit root_url(transport: "sse")
         assert_selector "#presence", text: "2 online"
       end
 
