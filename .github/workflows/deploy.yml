@@ -5,6 +5,9 @@ on:
     workflows: [CI]
     types: [completed]
     branches: [main]
+  # Run by hand when a Kamal upgrade needs a newer kamal-proxy: reboots the
+  # proxy (brief outage), then deploys main.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -15,7 +18,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-24.04
     environment: production
 
@@ -41,6 +44,10 @@ jobs:
 
       - name: Write Kamal secrets
         run: printf "KAMAL_REGISTRY_USERNAME=%s\nKAMAL_REGISTRY_PASSWORD=%s\nRAILS_MASTER_KEY=%s\n" "$KAMAL_REGISTRY_USERNAME" "$KAMAL_REGISTRY_PASSWORD" "$RAILS_MASTER_KEY" > .kamal/secrets
+
+      - name: Reboot kamal-proxy
+        if: github.event_name == 'workflow_dispatch'
+        run: bin/kamal proxy reboot --confirmed
 
       - name: Deploy with Kamal
         run: bin/kamal deploy
